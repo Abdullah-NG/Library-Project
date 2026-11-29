@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Librarian Dashboard | Athenaeum</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    />
+
+    <link rel="stylesheet" href="dashboard.css" />
+  </head>
+  <body>
+    <div data-component="navbar" data-active="dashboard"></div>
+
+    <main class="container page-main">
+      <!-- ===================== PAGE HEADER ===================== -->
+      <header class="page-header" data-component="page-header">
+        <div>
+          <p class="page-header__eyebrow">
+            Staff Portal · <span data-slot="user-name">Eleanor Vance</span>
+          </p>
+          <h1 class="page-header__title">Librarian Dashboard</h1>
+        </div>
+        <p class="page-header__meta">
+          Reference Date: <span data-slot="reference-date"></span>
+        </p>
+      </header>
+
+      <!-- ===================== STAT CARDS ===================== -->
+      <section
+        class="stats"
+        data-component="stats"
+        aria-label="Library statistics"
+      >
+        <article class="stat-card">
+          <p class="stat-card__label">Inventory Titles</p>
+          <p class="stat-card__value" data-slot="stat-titles"></p>
+          <p class="stat-card__note">
+            <span data-slot="stat-copies-available"></span> /
+            <span data-slot="stat-copies-total"></span> copies on shelf
+          </p>
+        </article>
+
+        <article class="stat-card">
+          <p class="stat-card__label">Active Loans</p>
+          <p class="stat-card__value" data-slot="stat-active-loans"></p>
+          <p class="stat-card__note">Checked out by members</p>
+        </article>
+
+        <article class="stat-card">
+          <p class="stat-card__label">Overdue Items (Live)</p>
+          <p
+            class="stat-card__value stat-card__value--danger"
+            data-slot="stat-overdue"
+          ></p>
+          <p class="stat-card__note">
+            <span data-slot="stat-fines"></span> total fines
+          </p>
+        </article>
+
+        <article class="stat-card">
+          <p class="stat-card__label">Pending Approvals</p>
+          <p
+            class="stat-card__value stat-card__value--danger"
+            data-slot="stat-pending"
+          ></p>
+          <p class="stat-card__note">New member registrations</p>
+        </article>
+      </section>
+
+      <!-- ===================== TABS ===================== -->
+      <div data-component="dashboard-tabs">
+        <div class="tabs" role="tablist" aria-label="Dashboard sections">
+          <button
+            type="button"
+            class="tabs__btn"
+            role="tab"
+            id="tab-inventory"
+            aria-controls="panel-inventory"
+            data-tab="inventory"
+          >
+            Book Inventory (<span data-slot="tab-count-inventory"></span>)
+          </button>
+          <button
+            type="button"
+            class="tabs__btn"
+            role="tab"
+            id="tab-loans"
+            aria-controls="panel-loans"
+            data-tab="loans"
+          >
+            Overdue &amp; Loans (<span data-slot="tab-count-overdue"></span>
+            overdue)
+          </button>
+          <button
+            type="button"
+            class="tabs__btn"
+            role="tab"
+            id="tab-members"
+            aria-controls="panel-members"
+            data-tab="members"
+          >
+            Members (<span data-slot="tab-count-pending"></span> pending)
+          </button>
+        </div>
+
+        <!-- ============ TAB 1: BOOK INVENTORY ============ -->
+        <section
+          class="tab-panel"
+          role="tabpanel"
+          id="panel-inventory"
+          aria-labelledby="tab-inventory"
+          data-panel="inventory"
+        >
+          <div class="two-col">
+            <aside class="card card--padded">
+              <h2 class="card__title" data-slot="book-form-title">
+                Add New Book
+              </h2>
+
+              <form data-slot="book-form" autocomplete="off">
+                <div class="form-group">
+                  <label class="form-group__label" for="bookTitle">Title</label>
+                  <input
+                    class="form-group__input"
+                    id="bookTitle"
+                    name="title"
+                    type="text"
+                    placeholder="e.g. The Cartographer's Notebook"
+                    required
+                    maxlength="120"
+                  />
+                </div>
+
+                <div class="form-group">
+                  <label class="form-group__label" for="bookAuthor"
+                    >Author</label
+                  >
+                  <input
+                    class="form-group__input"
+                    id="bookAuthor"
+                    name="author"
+                    type="text"
+                    placeholder="e.g. Arthur Pendelton"
+                    required
+                    maxlength="120"
+                  />
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-group__label" for="bookCategory"
+                      >Category</label
+                    >
+                    <select
+                      class="form-group__input"
+                      id="bookCategory"
+                      name="category"
+                      required
+                    ></select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-group__label" for="bookCopies"
+                      >Total Copies</label
+                    >
+                    <input
+                      class="form-group__input"
+                      id="bookCopies"
+                      name="totalCopies"
+                      type="number"
+                      value="3"
+                      min="1"
+                      max="999"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-group__label" for="bookDescription"
+                    >Short Description</label
+                  >
+                  <textarea
+                    class="form-group__input form-group__input--textarea"
+                    id="bookDescription"
+                    name="description"
+                    rows="3"
+                    placeholder="Brief summary of the book..."
+                    maxlength="400"
+                  ></textarea>
+                </div>
+
+                <div class="form-group form-group--divided">
+                  <p class="form-group__label">Book Cover Image</p>
+                  <p class="form-group__hint">
+                    Choose a preset cover (from the assets folder) or upload
+                    your own:
+                  </p>
+
+                  <div class="cover-picker" data-slot="cover-picker"></div>
+
+                  <label class="form-group__hint" for="bookCoverFile"
+                    >Upload image file</label
+                  >
+                  <input
+                    class="form-group__file"
+                    id="bookCoverFile"
+                    name="coverFile"
+                    type="file"
+                    accept="image/*"
+                  />
+
+                  <label class="form-group__hint" for="bookCoverUrl"
+                    >Or cover image URL</label
+                  >
+                  <input
+                    class="form-group__input"
+                    id="bookCoverUrl"
+                    name="coverUrl"
+                    type="text"
+                    placeholder="assets/my-cover.jpg"
+                  />
+                </div>
+
+                <div class="form-actions">
+                  <button
+                    type="submit"
+                    class="btn btn--primary btn--lg btn--block"
+                    data-slot="book-form-submit"
+                  >
+                    Add Book to Catalog
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn--outline btn--block"
+                    data-action="cancel-edit"
+                    hidden
+                  >
+                    Cancel editing
+                  </button>
+                </div>
+              </form>
+            </aside>
+
+            <section class="card">
+              <header class="card__header">
+                <h2 class="card__title">Catalog Inventory</h2>
+                <span class="card__meta"
+                  ><span data-slot="catalog-count"></span> books</span
+                >
+              </header>
+              <div class="table-wrap">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Book</th>
+                      <th scope="col">Category</th>
+                      <th scope="col">Available</th>
+                      <th scope="col" class="table__actions-head">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody data-slot="catalog-body"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <!-- ============ TAB 2: OVERDUE & LOANS ============ -->
+        <section
+          class="tab-panel"
+          role="tabpanel"
+          id="panel-loans"
+          aria-labelledby="tab-loans"
+          data-panel="loans"
+          hidden
+        >
+          <div class="card">
+            <div class="toolbar">
+              <div
+                class="toolbar__group"
+                role="group"
+                aria-label="Filter loans"
+              >
+                <button
+                  type="button"
+                  class="chip is-active"
+                  data-filter="active"
+                  aria-pressed="true"
+                >
+                  Active Loans
+                </button>
+                <button
+                  type="button"
+                  class="chip"
+                  data-filter="overdue"
+                  aria-pressed="false"
+                >
+                  Overdue Only
+                </button>
+                <button
+                  type="button"
+                  class="chip"
+                  data-filter="returned"
+                  aria-pressed="false"
+                >
+                  Returned
+                </button>
+              </div>
+
+              <div
+                class="toolbar__group"
+                role="group"
+                aria-label="Test overdue clock"
+              >
+                <span class="toolbar__label"
+                  >Test Real-Time Overdue Clock:</span
+                >
+                <button type="button" class="chip" data-days="3">
+                  +3 Days
+                </button>
+                <button type="button" class="chip" data-days="7">
+                  +7 Days
+                </button>
+                <button type="button" class="chip" data-days="0">Today</button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th scope="col">Member</th>
+                    <th scope="col">Book</th>
+                    <th scope="col">Due Date</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Live Fine</th>
+                    <th scope="col" class="table__actions-head">Actions</th>
+                  </tr>
+                </thead>
+                <tbody data-slot="loans-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ TAB 3: MEMBERS ============ -->
+        <section
+          class="tab-panel"
+          role="tabpanel"
+          id="panel-members"
+          aria-labelledby="tab-members"
+          data-panel="members"
+          hidden
+        >
+          <section class="card">
+            <header class="card__header">
+              <h2 class="card__title">Pending Member Registrations</h2>
+              <span class="card__meta"
+                ><span data-slot="pending-count"></span> awaiting review</span
+              >
+            </header>
+            <ul data-slot="pending-list"></ul>
+          </section>
+
+          <div class="two-col">
+            <aside class="card card--padded">
+              <h2 class="card__title">Add Member</h2>
+
+              <form data-slot="member-form" autocomplete="off">
+                <div class="form-group">
+                  <label class="form-group__label" for="memberName"
+                    >Full Name</label
+                  >
+                  <input
+                    class="form-group__input"
+                    id="memberName"
+                    name="name"
+                    type="text"
+                    placeholder="e.g. Nora Lindholm"
+                    required
+                  />
+                </div>
+
+                <div class="form-group">
+                  <label class="form-group__label" for="memberEmail"
+                    >Email Address</label
+                  >
+                  <input
+                    class="form-group__input"
+                    id="memberEmail"
+                    name="email"
+                    type="email"
+                    placeholder="nora@member.lib"
+                    required
+                  />
+                </div>
+
+                <div class="form-group">
+                  <label class="form-group__label" for="memberPassword"
+                    >Temporary Password</label
+                  >
+                  <input
+                    class="form-group__input"
+                    id="memberPassword"
+                    name="password"
+                    type="password"
+                    minlength="4"
+                    required
+                  />
+                </div>
+
+                <button type="submit" class="btn btn--dark btn--lg btn--block">
+                  Add Approved Member
+                </button>
+              </form>
+            </aside>
+
+            <section class="card">
+              <header class="card__header">
+                <h2 class="card__title">Library Members</h2>
+                <span class="card__meta"
+                  ><span data-slot="members-count"></span> total</span
+                >
+              </header>
+              <div class="table-wrap">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Member</th>
+                      <th scope="col">Status</th>
+                      <th scope="col">Active Loans</th>
+                      <th scope="col">Live Fines</th>
+                      <th scope="col" class="table__actions-head">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody data-slot="members-body"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <script src="dashboard.js" defer></script>
+  </body>
+</html>

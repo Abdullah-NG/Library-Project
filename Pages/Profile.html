@@ -3,33 +3,216 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Athenaeum Library</title>
-    <link rel="stylesheet" href="profile.css" />
+    <title>Athenaeum | Profile</title>
+
+    <!-- Main stylesheet first (rename to your real file), then page styles -->
+    <link rel="stylesheet" href="main.css" />
+    <link rel="stylesheet" href="Profile.css" />
+    <script src="Profile.js" defer></script>
   </head>
   <body>
-    <header class="topbar">
-      <a class="brand" href="#" data-page="home">Athenaeum</a>
-      <nav id="mainNav">
-        <a href="#" data-page="home">Home</a>
-        <a href="#" data-page="books">Books</a>
-        <a href="#" data-page="profile" class="active">Profile</a>
-        <a href="#" data-page="dashboard" id="dashboardLink" class="hidden"
-          >Dashboard</a
+    <!-- SITE HEADER -->
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="home.html" class="brand">Athenaeum</a>
+
+        <nav class="main-nav" aria-label="Main navigation">
+          <a href="home.html">Home</a>
+          <a href="books.html">Books</a>
+          <a href="Profile.html" class="active">Profile</a>
+          <a href="dashboard.html" id="dashboardLink" class="hidden"
+            >Dashboard</a
+          >
+        </nav>
+
+        <button
+          id="headerAuthBtn"
+          class="btn btn-primary header-btn"
+          type="button"
         >
-      </nav>
-      <button id="authButton" class="btn btn-dark">Sign In</button>
+          Sign In
+        </button>
+      </div>
     </header>
 
-    <main id="app"></main>
+    <!-- LOGIN / REGISTER -->
+    <main id="authSection" class="auth-page">
+      <span class="eyebrow">READER &amp; STAFF ACCESS</span>
+      <h1>Sign in to your library profile</h1>
+      <p class="auth-intro">
+        Sign in to view borrowed books, due dates, and fines, or register as a
+        member or librarian.
+      </p>
 
-    <footer class="footer">
-      <span
-        >Athenaeum Library · Frontend Reference Edition · Open Daily
-        09:00–20:00</span
-      >
-      <button id="resetData" class="text-button">Reset Mock Data</button>
-    </footer>
+      <div class="auth-tabs" role="tablist">
+        <button class="auth-tab active" id="loginTab" type="button" role="tab">
+          Login
+        </button>
+        <button class="auth-tab" id="registerTab" type="button" role="tab">
+          Register
+        </button>
+      </div>
 
-    <script src="profile.js"></script>
+      <div class="auth-card">
+        <form id="loginForm">
+          <label for="loginEmail">Email Address</label>
+          <input
+            type="email"
+            id="loginEmail"
+            placeholder="you@example.com"
+            autocomplete="email"
+            required
+          />
+
+          <label for="loginPassword">Password</label>
+          <input
+            type="password"
+            id="loginPassword"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+            required
+          />
+
+          <button type="submit" class="btn btn-primary btn-block">
+            Sign In
+          </button>
+        </form>
+
+        <form id="registerForm" class="hidden">
+          <label for="registerName">Full Name</label>
+          <input
+            type="text"
+            id="registerName"
+            placeholder="Your full name"
+            autocomplete="name"
+            required
+          />
+
+          <label for="registerEmail">Email Address</label>
+          <input
+            type="email"
+            id="registerEmail"
+            placeholder="you@example.com"
+            autocomplete="email"
+            required
+          />
+
+          <label for="registerPassword">Password</label>
+          <input
+            type="password"
+            id="registerPassword"
+            placeholder="At least 4 characters"
+            minlength="4"
+            autocomplete="new-password"
+            required
+          />
+
+          <label for="registerRole">Account Type</label>
+          <select id="registerRole" required>
+            <option value="member">Library Member</option>
+            <option value="librarian">Librarian</option>
+          </select>
+
+          <button type="submit" class="btn btn-primary btn-block">
+            Create Account
+          </button>
+        </form>
+
+        <p id="authMessage" class="message" aria-live="polite"></p>
+      </div>
+
+      <section class="demo-section">
+        <h2>Quick Demo Accounts (Password: 1234)</h2>
+
+        <div class="demo-grid">
+          <button
+            class="demo-account"
+            type="button"
+            data-email="clara@member.lib"
+          >
+            <strong>Member · Clara Bennett</strong>
+            <span>Has borrowed &amp; overdue books</span>
+          </button>
+
+          <button
+            class="demo-account"
+            type="button"
+            data-email="eleanor@librarian.lib"
+          >
+            <strong>Librarian · Eleanor Vance</strong>
+            <span>Full inventory &amp; member dashboard</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- PROFILE (BOTH ROLES) -->
+    <main id="profileSection" class="profile-page hidden">
+      <!-- MEMBER VIEW -->
+      <section id="memberView" class="hidden">
+        <div class="profile-head">
+          <div>
+            <p class="meta" id="memberMeta">Member Profile</p>
+            <h1 id="memberName">Member Name</h1>
+          </div>
+          <a class="btn btn-primary" href="books.html">Request More Books</a>
+        </div>
+
+        <div class="stats-grid">
+          <article class="stat-card">
+            <span class="stat-label">Active Borrowed Books</span>
+            <strong class="stat-value" id="borrowedCount">0</strong>
+          </article>
+
+          <article class="stat-card">
+            <span class="stat-label" id="overdueLabel">Overdue Items</span>
+            <strong class="stat-value mono" id="overdueCount">0</strong>
+          </article>
+
+          <article class="stat-card">
+            <span class="stat-label" id="fineLabel">Outstanding Fines</span>
+            <strong class="stat-value mono" id="fineAmount">$0.00</strong>
+          </article>
+        </div>
+
+        <section id="warningsCard" class="warnings-card"></section>
+
+        <section class="table-card">
+          <div class="table-card-head">
+            <h2>Currently Borrowed Books</h2>
+            <span class="count-label" id="borrowedCountLabel">0 active</span>
+          </div>
+          <div id="borrowedTable" class="table-wrap"></div>
+        </section>
+
+        <section class="table-card">
+          <div class="table-card-head">
+            <h2>Borrowing History</h2>
+            <span class="count-label" id="historyCountLabel">0 returned</span>
+          </div>
+          <div id="historyTable" class="table-wrap"></div>
+        </section>
+      </section>
+
+      <!-- LIBRARIAN VIEW -->
+      <section id="librarianView" class="hidden">
+        <div class="librarian-card">
+          <div>
+            <p class="meta" id="librarianMeta">Librarian Profile</p>
+            <h1 id="librarianName">Librarian Name</h1>
+            <p class="summary" id="librarianSummary"></p>
+          </div>
+
+          <div class="actions">
+            <a class="btn btn-primary" href="dashboard.html">
+              Open Librarian Dashboard
+            </a>
+            <button id="logoutBtn" class="btn btn-outline" type="button">
+              Sign Out
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
   </body>
 </html>

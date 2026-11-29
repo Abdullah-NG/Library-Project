@@ -1,315 +1,669 @@
-const app = document.getElementById("app");
-const authButton = document.getElementById("authButton");
-const dashboardLink = document.getElementById("dashboardLink");
+const USERS_KEY = "libraryUsers";
+const SESSION_KEY = "libraryCurrentUser";
+const VERSION_KEY = "libraryProfileVersion";
+const DATA_VERSION = "2";
 
-const initialData = {
-  users: [
+const LOAN_DAYS = 14;
+const DAILY_FINE = 0.5;
+
+const $ = (id) => document.getElementById(id);
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function toISODate(date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function getDateOffset(days) {
+  const date = new Date();
+  date.setDate(date.getDate() + days);
+  return toISODate(date);
+}
+
+function addDays(isoDate, days) {
+  const date = new Date(isoDate + "T00:00:00");
+  date.setDate(date.getDate() + days);
+  return toISODate(date);
+}
+
+function daysBetween(fromISO, toISO) {
+  const from = new Date(fromISO + "T00:00:00");
+  const to = new Date(toISO + "T00:00:00");
+  return Math.round((to - from) / (1000 * 60 * 60 * 24));
+}
+
+function getDaysLate(dueDate) {
+  return Math.max(0, daysBetween(dueDate, getDateOffset(0)));
+}
+
+function getDaysLeft(dueDate) {
+  return Math.max(0, daysBetween(getDateOffset(0), dueDate));
+}
+
+function calculateFine(borrowedBooks) {
+  return borrowedBooks.reduce(
+    (total, book) => total + getDaysLate(book.dueDate) * DAILY_FINE,
+    0,
+  );
+}
+
+function formatMoney(amount) {
+  return "$" + amount.toFixed(2);
+}
+
+// =====================================
+// 2. DEMO DATA & STORAGE
+// =====================================
+
+function createDemoUsers() {
+  return [
     {
+      id: "member-demo",
+      name: "Clara Bennett",
       email: "clara@member.lib",
       password: "1234",
-      name: "Clara Bennett",
       role: "member",
-      joined: "2026-08-31",
+      status: "active",
+      joinedAt: "2026-08-31",
+      borrowedBooks: [
+        {
+          id: "book-1",
+          title: "The Silent Archivist",
+          author: "Eleanor Finch",
+          borrowedAt: getDateOffset(-21),
+          dueDate: getDateOffset(-7),
+        },
+        {
+          id: "book-2",
+          title: "Botanical Atlas",
+          author: "Arthur Green",
+          borrowedAt: getDateOffset(-4),
+          dueDate: getDateOffset(10),
+        },
+      ],
+      history: [
+        {
+          title: "The Great Gatsby",
+          author: "F. Scott Fitzgerald",
+          borrowedAt: getDateOffset(-40),
+          dueDate: getDateOffset(-26),
+          returnedAt: getDateOffset(-28),
+          lateFine: 0,
+        },
+      ],
     },
     {
+      id: "librarian-demo",
+      name: "Eleanor Vance",
       email: "eleanor@librarian.lib",
       password: "1234",
-      name: "Eleanor Vance",
       role: "librarian",
-      joined: "2025-03-12",
-    },
-  ],
-  books: [
-    {
-      id: 1,
-      title: "The Silent Archivist",
-      author: "Julian Hawthorne",
-      borrowed: "2026-11-08",
-      due: "2026-11-22",
-      returned: false,
+      status: "active",
+      joinedAt: "2026-01-15",
+      borrowedBooks: [],
+      history: [],
     },
     {
-      id: 2,
-      title: "Nordic Timber & Concrete",
-      author: "Henrik Solberg",
-      borrowed: "2026-11-25",
-      due: "2026-12-09",
-      returned: false,
-    },
-    {
-      id: 3,
-      title: "Botanical Atlas of Northern Flora",
-      author: "Mira Ellison",
-      borrowed: "2026-10-20",
-      due: "2026-11-03",
-      returned: true,
-      returnedDate: "2026-11-01",
-    },
-  ],
-  pendingMembers: 1,
-};
-
-function loadData() {
-  const saved = localStorage.getItem("athenaeumData");
-  if (!saved) {
-    localStorage.setItem("athenaeumData", JSON.stringify(initialData));
-    return structuredClone(initialData);
-  }
-  return JSON.parse(saved);
-}
-let data = loadData();
-let currentUser = JSON.parse(sessionStorage.getItem("athenaeumUser") || "null");
-let authMode = "login";
-
-function saveData() {
-  localStorage.setItem("athenaeumData", JSON.stringify(data));
-}
-function setUser(user) {
-  currentUser = user;
-  if (user) sessionStorage.setItem("athenaeumUser", JSON.stringify(user));
-  else sessionStorage.removeItem("athenaeumUser");
-  render();
-}
-function dateDiff(date) {
-  const a = new Date("2026-11-29T12:00:00");
-  const b = new Date(date + "T12:00:00");
-  return Math.floor((a - b) / 86400000);
-}
-function moneyFor(book) {
-  return book.returned ? 0 : Math.max(0, dateDiff(book.due)) * 0.5;
-}
-function money(value) {
-  return "$" + value.toFixed(2);
-}
-function activeBooks() {
-  return data.books.filter((b) => !b.returned);
-}
-function memberBooks() {
-  return activeBooks();
-}
-
-function render() {
-  authButton.textContent = currentUser ? "Sign Out" : "Sign In";
-  dashboardLink.classList.toggle(
-    "hidden",
-    !(currentUser && currentUser.role === "librarian"),
-  );
-  document.querySelectorAll("[data-page]").forEach((a) => {
-    a.classList.toggle(
-      "active",
-      a.dataset.page ===
-        (currentUser
-          ? currentUser.role === "librarian"
-            ? "profile"
-            : "profile"
-          : "profile"),
-    );
-  });
-  if (!currentUser) renderAuth();
-  else if (currentUser.role === "librarian") renderLibrarianProfile();
-  else renderMemberProfile();
-}
-function renderAuth() {
-  app.innerHTML = `
-    <section class="auth-wrap">
-      <div class="eyebrow">READER & STAFF ACCESS</div>
-      <h1>Sign in to your library profile</h1>
-      <p class="lead">Sign in to view borrowed books, due dates, and fines, or register as a member or librarian.</p>
-      <div class="tabs">
-        <button class="${authMode === "login" ? "selected" : ""}" data-mode="login">Login</button>
-        <button class="${authMode === "register" ? "selected" : ""}" data-mode="register">Register</button>
-      </div>
-      <form class="panel" id="authForm">
-        ${authMode === "register" ? `<div class="field"><label>Full Name</label><input name="name" placeholder="Your full name" required /></div>` : ""}
-        <div class="field"><label>Email Address</label><input name="email" type="email" placeholder="name@example.com" required /></div>
-        <div class="field"><label>Password</label><input name="password" type="password" placeholder="Enter your password" required /></div>
-        ${authMode === "register" ? `<div class="field"><label>Account Type</label><select name="role"><option value="member">Member</option><option value="librarian">Librarian</option></select></div>` : ""}
-        <button class="btn btn-primary full" type="submit">${authMode === "login" ? "Sign In" : "Create Account"}</button>
-        <p id="formMessage" class="form-message"></p>
-      </form>
-      ${
-        authMode === "login"
-          ? `
-        <div class="demo">
-          <h3>Quick Demo Accounts (Password: 1234)</h3>
-          <div class="demo-grid">
-            <button class="demo-card" data-demo="member"><strong>Member · Clara Bennett</strong><span>Has borrowed & overdue books</span></button>
-            <button class="demo-card" data-demo="librarian"><strong>Librarian · Eleanor Vance</strong><span>Full inventory & member dashboard</span></button>
-          </div>
-        </div>`
-          : ""
-      }
-    </section>`;
-  app.querySelectorAll("[data-mode]").forEach((b) =>
-    b.addEventListener("click", () => {
-      authMode = b.dataset.mode;
-      renderAuth();
-    }),
-  );
-  app.querySelectorAll("[data-demo]").forEach((b) =>
-    b.addEventListener("click", () => {
-      const user = data.users.find((u) => u.role === b.dataset.demo);
-      setUser(user);
-    }),
-  );
-  document.getElementById("authForm").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const fd = new FormData(e.target);
-    const email = fd.get("email").trim().toLowerCase();
-    const password = fd.get("password");
-    if (authMode === "login") {
-      const user = data.users.find(
-        (u) => u.email.toLowerCase() === email && u.password === password,
-      );
-      if (!user)
-        return (document.getElementById("formMessage").textContent =
-          "Email or password is incorrect.");
-      setUser(user);
-    } else {
-      if (data.users.some((u) => u.email.toLowerCase() === email))
-        return (document.getElementById("formMessage").textContent =
-          "This email is already registered.");
-      const user = {
-        email,
-        password,
-        name: fd.get("name").trim(),
-        role: fd.get("role"),
-        joined: "2026-11-29",
-      };
-      data.users.push(user);
-      saveData();
-      setUser(user);
-    }
-  });
-}
-function renderMemberProfile() {
-  const books = memberBooks();
-  const overdue = books.filter((b) => dateDiff(b.due) > 0);
-  const totalFine = overdue.reduce((sum, b) => sum + moneyFor(b), 0);
-  const history = data.books.filter((b) => b.returned);
-  app.innerHTML = `
-    <section class="profile-page">
-      <div class="profile-head">
-        <div><div class="meta">Member Profile · ${currentUser.email} · Joined ${currentUser.joined}</div><h1>${escapeHtml(currentUser.name)}</h1></div>
-        <button class="btn btn-primary" id="requestBooks">Request More Books</button>
-      </div>
-      <div class="stats">
-        <div class="stat"><small>Active Borrowed Books</small><strong>${books.length}</strong></div>
-        <div class="stat"><small>Overdue Items (as of 2026-11-29)</small><strong class="danger">${overdue.length}</strong></div>
-        <div class="stat"><small>Outstanding Fines ($0.50/day)</small><strong class="danger">${money(totalFine)}</strong></div>
-      </div>
-      ${overdue.length ? `<section class="warning-box"><h2>Warnings & Account Standing</h2><div class="alert">Automatic Overdue Alert: You have ${overdue.length} overdue book(s) accruing $0.50/day.</div>${overdue.map((b) => `<div class="alert">Overdue Notice: "${escapeHtml(b.title)}" has passed its return date. Please return it to the front desk.</div>`).join("")}</section>` : ""}
-      <section class="table-card">
-        <div class="table-title"><h2>Currently Borrowed Books</h2><span>${books.length} active</span></div>
-        ${
-          books.length
-            ? `<table><thead><tr><th>Book</th><th>Borrowed</th><th>Due Date</th><th>Status</th><th>Fine</th><th>Action</th></tr></thead><tbody>
-          ${books
-            .map((b) => {
-              const late = dateDiff(b.due);
-              return `<tr><td><span class="book-title">${escapeHtml(b.title)}</span><span class="book-author">${escapeHtml(b.author)}</span></td><td class="mono">${b.borrowed}</td><td class="mono">${b.due}</td><td class="${late > 0 ? "status-late" : "status-ok"}">${late > 0 ? `Overdue by ${late} day(s)` : `On time (${Math.abs(late)} days left)`}</td><td class="${late > 0 ? "money" : "mono"}">${money(moneyFor(b))}</td><td><button class="btn btn-outline btn-small" data-return="${b.id}">Return Book</button></td></tr>`;
-            })
-            .join("")}
-        </tbody></table>`
-            : `<div class="empty-state">You have no books borrowed right now.</div>`
-        }
-      </section>
-      <section class="table-card">
-        <div class="table-title"><h2>Borrowing History</h2><span>${history.length} returned</span></div>
-        ${history.length ? `<table><thead><tr><th>Book</th><th>Borrowed</th><th>Due Date</th><th>Returned</th><th>Late Fine</th></tr></thead><tbody>${history.map((b) => `<tr><td><span class="book-title">${escapeHtml(b.title)}</span></td><td class="mono">${b.borrowed}</td><td class="mono">${b.due}</td><td class="mono">${b.returnedDate}</td><td class="mono">$0.00</td></tr>`).join("")}</tbody></table>` : `<div class="empty-state">No returned books yet.</div>`}
-      </section>
-    </section>`;
-  app.querySelectorAll("[data-return]").forEach((btn) =>
-    btn.addEventListener("click", () => {
-      const book = data.books.find((b) => b.id === Number(btn.dataset.return));
-      if (book && confirm(`Return "${book.title}"?`)) {
-        book.returned = true;
-        book.returnedDate = "2026-11-29";
-        saveData();
-        renderMemberProfile();
-      }
-    }),
-  );
-  document
-    .getElementById("requestBooks")
-    .addEventListener("click", () =>
-      alert("Your book request has been sent to the librarian."),
-    );
-}
-function renderLibrarianProfile() {
-  app.innerHTML = `
-    <section class="profile-page">
-      <div class="librarian-card">
-        <div><div class="meta">Librarian Profile · ${currentUser.email}</div><h1>${escapeHtml(currentUser.name)}</h1><p>2 overdue loans and ${data.pendingMembers} pending member registrations require attention.</p></div>
-        <div class="librarian-actions"><button class="btn btn-primary" id="openDashboard">Open Librarian Dashboard</button><button class="btn btn-outline" id="signOutAlt">Sign Out</button></div>
-      </div>
-    </section>`;
-  document
-    .getElementById("openDashboard")
-    .addEventListener("click", renderDashboard);
-  document
-    .getElementById("signOutAlt")
-    .addEventListener("click", () => setUser(null));
-}
-function renderDashboard() {
-  const overdue = activeBooks().filter((b) => dateDiff(b.due) > 0);
-  app.innerHTML = `
-    <section class="profile-page">
-      <div class="profile-head"><div><div class="meta">LIBRARIAN WORKSPACE</div><h1>Library Dashboard</h1></div><button class="btn btn-outline" id="backProfile">Back to Profile</button></div>
-      <div class="dashboard-grid">
-        <div class="stat"><small>Total Active Loans</small><strong>${activeBooks().length}</strong></div>
-        <div class="stat"><small>Overdue Loans</small><strong class="danger">${overdue.length}</strong></div>
-        <div class="stat"><small>Pending Registrations</small><strong>${data.pendingMembers}</strong></div>
-      </div>
-      <section class="table-card"><div class="table-title"><h2>Overdue Loans</h2><span>${overdue.length} need attention</span></div>
-        ${overdue.length ? `<table><thead><tr><th>Book</th><th>Borrowed</th><th>Due Date</th><th>Days Late</th><th>Fine</th></tr></thead><tbody>${overdue.map((b) => `<tr><td><span class="book-title">${escapeHtml(b.title)}</span><span class="book-author">${escapeHtml(b.author)}</span></td><td class="mono">${b.borrowed}</td><td class="mono">${b.due}</td><td class="status-late">${dateDiff(b.due)}</td><td class="money">${money(moneyFor(b))}</td></tr>`).join("")}</tbody></table>` : `<div class="empty-state">No overdue loans.</div>`}
-      </section>
-      <section class="table-card"><div class="table-title"><h2>Member Registrations</h2><span>${data.pendingMembers} pending</span></div><div class="empty-state">${data.pendingMembers ? "New member registration requests are waiting for review." : "No pending registrations."}<br/><br/><button class="btn btn-primary btn-small" id="approveMember" ${data.pendingMembers ? "" : "disabled"}>Approve Registration</button></div></section>
-    </section>`;
-  document
-    .getElementById("backProfile")
-    .addEventListener("click", renderLibrarianProfile);
-  document.getElementById("approveMember").addEventListener("click", () => {
-    data.pendingMembers = Math.max(0, data.pendingMembers - 1);
-    saveData();
-    renderDashboard();
-  });
-}
-function escapeHtml(value) {
-  return String(value).replace(
-    /[&<>"']/g,
-    (c) =>
-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
-        c
+      id: "member-omar",
+      name: "Omar Hassan",
+      email: "omar@member.lib",
+      password: "1234",
+      role: "member",
+      status: "active",
+      joinedAt: "2026-09-12",
+      borrowedBooks: [
+        {
+          id: "book-3",
+          title: "The Cartographer's Daughter",
+          author: "Maya Lindqvist",
+          borrowedAt: getDateOffset(-30),
+          dueDate: getDateOffset(-16),
+        },
       ],
+      history: [],
+    },
+    {
+      id: "member-noah",
+      name: "Noah Carter",
+      email: "noah@member.lib",
+      password: "1234",
+      role: "member",
+      status: "pending",
+      joinedAt: getDateOffset(-1),
+      borrowedBooks: [],
+      history: [],
+    },
+  ];
+}
+
+function normalizeUser(user) {
+  user.status = user.status || "active";
+  user.joinedAt = user.joinedAt || getDateOffset(0);
+
+  user.borrowedBooks = (user.borrowedBooks || []).map((book) => {
+    const dueDate = book.dueDate || getDateOffset(0);
+    return {
+      ...book,
+      dueDate,
+      borrowedAt: book.borrowedAt || addDays(dueDate, -LOAN_DAYS),
+    };
+  });
+
+  user.history = (user.history || []).map((item) => ({
+    ...item,
+    borrowedAt: item.borrowedAt || "—",
+    dueDate: item.dueDate || "—",
+    returnedAt: item.returnedAt || "—",
+    lateFine: Number(item.lateFine) || 0,
+  }));
+
+  return user;
+}
+
+function getUsers() {
+  return JSON.parse(localStorage.getItem(USERS_KEY)) || [];
+}
+
+function saveUsers(users) {
+  localStorage.setItem(USERS_KEY, JSON.stringify(users));
+}
+
+function initializeData() {
+  let users = getUsers();
+  const demoUsers = createDemoUsers();
+  const demoEmails = demoUsers.map((user) => user.email);
+  const needsRefresh = localStorage.getItem(VERSION_KEY) !== DATA_VERSION;
+
+  if (needsRefresh) {
+    users = users.filter(
+      (user) => !demoEmails.includes(user.email.toLowerCase()),
+    );
+    users.push(...demoUsers);
+  } else {
+    demoUsers.forEach((demoUser) => {
+      const exists = users.some(
+        (user) => user.email.toLowerCase() === demoUser.email,
+      );
+      if (!exists) users.push(demoUser);
+    });
+  }
+
+  saveUsers(users.map(normalizeUser));
+  localStorage.setItem(VERSION_KEY, DATA_VERSION);
+}
+
+function getCurrentUser() {
+  const userId = sessionStorage.getItem(SESSION_KEY);
+  if (!userId) return null;
+  return getUsers().find((user) => user.id === userId) || null;
+}
+
+function saveCurrentUser(userId) {
+  sessionStorage.setItem(SESSION_KEY, userId);
+}
+
+function showLogin() {
+  $("loginForm").classList.remove("hidden");
+  $("registerForm").classList.add("hidden");
+
+  $("loginTab").classList.add("active");
+  $("registerTab").classList.remove("active");
+
+  clearMessage();
+}
+
+function showRegister() {
+  $("registerForm").classList.remove("hidden");
+  $("loginForm").classList.add("hidden");
+
+  $("registerTab").classList.add("active");
+  $("loginTab").classList.remove("active");
+
+  clearMessage();
+}
+
+function showMessage(message, type) {
+  const messageElement = $("authMessage");
+  messageElement.textContent = message;
+  messageElement.className = "message " + type;
+}
+
+function clearMessage() {
+  $("authMessage").textContent = "";
+  $("authMessage").className = "message";
+}
+
+function fillDemoAccount(email) {
+  showLogin();
+  $("loginEmail").value = email;
+  $("loginPassword").value = "1234";
+  $("loginPassword").focus();
+}
+
+// =====================================
+// 4. LOGIN
+// =====================================
+
+function handleLogin(event) {
+  event.preventDefault();
+
+  const email = $("loginEmail").value.trim().toLowerCase();
+  const password = $("loginPassword").value;
+
+  const user = getUsers().find(
+    (item) => item.email.toLowerCase() === email && item.password === password,
+  );
+
+  if (!user) {
+    showMessage("Invalid email or password.", "error");
+    return;
+  }
+
+  saveCurrentUser(user.id);
+  $("loginForm").reset();
+  openProfile();
+}
+
+function handleRegister(event) {
+  event.preventDefault();
+
+  const name = $("registerName").value.trim();
+  const email = $("registerEmail").value.trim().toLowerCase();
+  const password = $("registerPassword").value;
+  const role = $("registerRole").value;
+
+  if (name.length < 2) {
+    showMessage("Please enter a valid full name.", "error");
+    return;
+  }
+
+  if (password.length < 4) {
+    showMessage("Password must contain at least 4 characters.", "error");
+    return;
+  }
+
+  const users = getUsers();
+
+  if (users.some((user) => user.email.toLowerCase() === email)) {
+    showMessage("This email is already registered.", "error");
+    return;
+  }
+
+  const newUser = {
+    id: "user-" + Date.now(),
+    name,
+    email,
+    password,
+    role,
+    status: role === "member" ? "pending" : "active",
+    joinedAt: getDateOffset(0),
+    borrowedBooks: [],
+    history: [],
+  };
+
+  users.push(newUser);
+  saveUsers(users);
+
+  saveCurrentUser(newUser.id);
+  $("registerForm").reset();
+  openProfile();
+}
+
+function updateHeader(user) {
+  const button = $("headerAuthBtn");
+
+  if (user) {
+    button.textContent = "Sign Out";
+    button.className = "btn btn-dark header-btn";
+  } else {
+    button.textContent = "Sign In";
+    button.className = "btn btn-primary header-btn";
+  }
+
+  $("dashboardLink").classList.toggle(
+    "hidden",
+    !user || user.role !== "librarian",
   );
 }
 
-authButton.addEventListener("click", () =>
-  currentUser ? setUser(null) : ((authMode = "login"), renderAuth()),
-);
-document.querySelectorAll("[data-page]").forEach((link) =>
-  link.addEventListener("click", (e) => {
-    e.preventDefault();
-    const page = link.dataset.page;
-    if (page === "profile") currentUser ? render() : renderAuth();
-    else if (page === "dashboard" && currentUser?.role === "librarian")
-      renderDashboard();
-    else if (page === "home" || page === "books") {
-      app.innerHTML = `<section class="auth-wrap"><div class="eyebrow">ATHENAEUM LIBRARY</div><h1>${page === "home" ? "Welcome to Athenaeum" : "Library Books"}</h1><p class="lead">${page === "home" ? "A calm place to discover your next great read." : "Browse our collection and sign in to request books."}</p><button class="btn btn-primary" id="goProfile">Go to Profile</button></section>`;
-      document
-        .getElementById("goProfile")
-        .addEventListener("click", () =>
-          currentUser ? render() : renderAuth(),
-        );
-    }
-  }),
-);
-document.getElementById("resetData").addEventListener("click", () => {
-  if (confirm("Reset all demo data to its original state?")) {
-    data = structuredClone(initialData);
-    saveData();
-    setUser(null);
+function openProfile() {
+  const user = getCurrentUser();
+
+  if (!user) {
+    showAuth();
+    return;
+  }
+
+  $("authSection").classList.add("hidden");
+  $("profileSection").classList.remove("hidden");
+
+  updateHeader(user);
+  renderProfile(user);
+}
+
+function showAuth() {
+  $("profileSection").classList.add("hidden");
+  $("authSection").classList.remove("hidden");
+
+  updateHeader(null);
+  showLogin();
+}
+
+function renderProfile(user) {
+  if (user.role === "librarian") {
+    $("memberView").classList.add("hidden");
+    $("librarianView").classList.remove("hidden");
+    renderLibrarianView(user);
+  } else {
+    $("librarianView").classList.add("hidden");
+    $("memberView").classList.remove("hidden");
+    renderMemberView(user);
+  }
+}
+
+function renderMemberView(user) {
+  const borrowedBooks = user.borrowedBooks || [];
+  const history = user.history || [];
+
+  const overdueBooks = borrowedBooks.filter(
+    (book) => getDaysLate(book.dueDate) > 0,
+  );
+  const fine = calculateFine(borrowedBooks);
+
+  $("memberMeta").textContent =
+    `Member Profile · ${user.email} · Joined ${user.joinedAt}`;
+  $("memberName").textContent = user.name;
+
+  $("borrowedCount").textContent = borrowedBooks.length;
+
+  $("overdueLabel").textContent = `Overdue Items (as of ${getDateOffset(0)})`;
+  $("overdueCount").textContent = overdueBooks.length;
+  $("overdueCount").classList.toggle("danger", overdueBooks.length > 0);
+
+  $("fineLabel").textContent =
+    `Outstanding Fines (${formatMoney(DAILY_FINE)}/day)`;
+  $("fineAmount").textContent = formatMoney(fine);
+  $("fineAmount").classList.toggle("danger", fine > 0);
+
+  renderWarnings(overdueBooks);
+  renderBorrowedTable(borrowedBooks);
+  renderHistoryTable(history);
+}
+
+function renderWarnings(overdueBooks) {
+  const card = $("warningsCard");
+
+  card.innerHTML = "";
+  card.className = "warnings-card" + (overdueBooks.length ? "" : " ok");
+
+  card.append(el("h2", "", "Warnings & Account Standing"));
+
+  if (overdueBooks.length === 0) {
+    card.append(
+      el(
+        "div",
+        "alert ok",
+        "Your account is in good standing. You have no overdue books.",
+      ),
+    );
+    return;
+  }
+
+  card.append(
+    el(
+      "div",
+      "alert",
+      `Automatic Overdue Alert: You have ${overdueBooks.length} overdue book(s) accruing ${formatMoney(DAILY_FINE)}/day.`,
+    ),
+  );
+
+  overdueBooks.forEach((book) => {
+    card.append(
+      el(
+        "div",
+        "alert",
+        `Overdue Notice: "${book.title}" has passed its return date. Please return it to the front desk.`,
+      ),
+    );
+  });
+}
+
+function buildTable(headers) {
+  const table = el("table", "data-table");
+  const thead = el("thead");
+  const row = el("tr");
+
+  headers.forEach(([label, className]) => {
+    row.append(el("th", className || "", label));
+  });
+
+  thead.append(row);
+  table.append(thead);
+
+  const tbody = el("tbody");
+  table.append(tbody);
+
+  return { table, tbody };
+}
+
+function renderBorrowedTable(books) {
+  const container = $("borrowedTable");
+
+  container.innerHTML = "";
+  $("borrowedCountLabel").textContent = `${books.length} active`;
+
+  if (books.length === 0) {
+    container.append(
+      el("p", "empty-state", "You have no borrowed books currently."),
+    );
+    return;
+  }
+
+  const { table, tbody } = buildTable([
+    ["Book"],
+    ["Borrowed"],
+    ["Due Date"],
+    ["Status"],
+    ["Fine", "num"],
+    ["Action", "num"],
+  ]);
+
+  books.forEach((book) => {
+    const daysLate = getDaysLate(book.dueDate);
+    const daysLeft = getDaysLeft(book.dueDate);
+    const isOverdue = daysLate > 0;
+
+    const row = el("tr");
+
+    row.append(el("td", "book-title", book.title));
+    row.append(el("td", "mono muted", book.borrowedAt));
+    row.append(el("td", "mono", book.dueDate));
+
+    let statusText = `On time (${daysLeft} days left)`;
+    if (isOverdue) statusText = `Overdue by ${daysLate} day(s)`;
+    else if (daysLeft === 0) statusText = "Due today";
+
+    row.append(
+      el("td", "status " + (isOverdue ? "overdue" : "ok"), statusText),
+    );
+
+    row.append(
+      el(
+        "td",
+        "num mono fine" + (isOverdue ? " danger" : ""),
+        formatMoney(daysLate * DAILY_FINE),
+      ),
+    );
+
+    const actionCell = el("td", "num");
+    const returnButton = el("button", "btn btn-outline btn-sm", "Return Book");
+    returnButton.type = "button";
+    returnButton.addEventListener("click", () => returnBook(book.id));
+    actionCell.append(returnButton);
+    row.append(actionCell);
+
+    tbody.append(row);
+  });
+
+  container.append(table);
+}
+
+function renderHistoryTable(history) {
+  const container = $("historyTable");
+
+  container.innerHTML = "";
+  $("historyCountLabel").textContent = `${history.length} returned`;
+
+  if (history.length === 0) {
+    container.append(
+      el("p", "empty-state", "Your borrowing history will appear here."),
+    );
+    return;
+  }
+
+  const { table, tbody } = buildTable([
+    ["Book"],
+    ["Borrowed"],
+    ["Due Date"],
+    ["Returned"],
+    ["Late Fine", "num"],
+  ]);
+
+  history.forEach((item) => {
+    const row = el("tr");
+
+    row.append(el("td", "book-title", item.title));
+    row.append(el("td", "mono muted", item.borrowedAt));
+    row.append(el("td", "mono muted", item.dueDate));
+    row.append(el("td", "mono", item.returnedAt));
+    row.append(
+      el(
+        "td",
+        "num mono fine" + (item.lateFine > 0 ? " danger" : ""),
+        formatMoney(item.lateFine),
+      ),
+    );
+
+    tbody.append(row);
+  });
+
+  container.append(table);
+}
+
+function returnBook(bookId) {
+  const users = getUsers();
+  const currentUser = getCurrentUser();
+
+  if (!currentUser) return;
+
+  const userIndex = users.findIndex((user) => user.id === currentUser.id);
+  if (userIndex === -1) return;
+
+  const user = users[userIndex];
+  const bookIndex = user.borrowedBooks.findIndex((book) => book.id === bookId);
+  if (bookIndex === -1) return;
+
+  const book = user.borrowedBooks[bookIndex];
+  user.borrowedBooks.splice(bookIndex, 1);
+
+  user.history.unshift({
+    title: book.title,
+    author: book.author,
+    borrowedAt: book.borrowedAt,
+    dueDate: book.dueDate,
+    returnedAt: getDateOffset(0),
+    lateFine: getDaysLate(book.dueDate) * DAILY_FINE,
+  });
+
+  users[userIndex] = user;
+  saveUsers(users);
+
+  renderProfile(user);
+}
+
+function renderLibrarianView(user) {
+  const members = getUsers().filter((item) => item.role === "member");
+
+  let overdueLoans = 0;
+  members.forEach((member) => {
+    (member.borrowedBooks || []).forEach((book) => {
+      if (getDaysLate(book.dueDate) > 0) overdueLoans++;
+    });
+  });
+
+  const pendingMembers = members.filter(
+    (member) => member.status === "pending",
+  ).length;
+
+  $("librarianMeta").textContent = `Librarian Profile · ${user.email}`;
+  $("librarianName").textContent = user.name;
+  $("librarianSummary").textContent = buildLibrarianSummary(
+    overdueLoans,
+    pendingMembers,
+  );
+}
+
+function buildLibrarianSummary(overdueLoans, pendingMembers) {
+  const parts = [];
+
+  if (overdueLoans > 0) {
+    parts.push(`${overdueLoans} overdue loan${overdueLoans === 1 ? "" : "s"}`);
+  }
+
+  if (pendingMembers > 0) {
+    parts.push(
+      `${pendingMembers} pending member registration${pendingMembers === 1 ? "" : "s"}`,
+    );
+  }
+
+  if (parts.length === 0) {
+    return "Everything is in order. No overdue loans or pending registrations.";
+  }
+
+  const isSingle =
+    parts.length === 1 && (overdueLoans === 1 || pendingMembers === 1);
+
+  return `${parts.join(" and ")} ${isSingle ? "requires" : "require"} attention.`;
+}
+
+function logout() {
+  sessionStorage.removeItem(SESSION_KEY);
+  showAuth();
+}
+
+$("loginTab").addEventListener("click", showLogin);
+$("registerTab").addEventListener("click", showRegister);
+
+$("loginForm").addEventListener("submit", handleLogin);
+$("registerForm").addEventListener("submit", handleRegister);
+
+$("logoutBtn").addEventListener("click", logout);
+
+$("headerAuthBtn").addEventListener("click", () => {
+  if (getCurrentUser()) {
+    logout();
+  } else {
+    showLogin();
+    $("loginEmail").focus();
   }
 });
-render();
+
+document.querySelectorAll(".demo-account").forEach((button) => {
+  button.addEventListener("click", () => fillDemoAccount(button.dataset.email));
+});
+
+initializeData();
+
+if (getCurrentUser()) {
+  openProfile();
+} else {
+  showAuth();
+}

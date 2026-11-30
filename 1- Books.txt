@@ -1,0 +1,7 @@
+1- Books 
+2 - search 
+3- dark mode 
+4 - home 
+5- contact us 
+6 - menu bar 
+7- footer 

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Library Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="nav">
+      <a class="brand" href="#top">
+        <i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h4v16H4zM10 4h4v16h-4zM16.3 5l3.9-1 3 15.5-3.9 1z"/></svg></i>
+        Library
+      </a>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="#catalog">Catalog</a></li>
+          <li><a href="#members">For members</a></li>
+          <li><a href="#librarians">For librarians</a></li>
+          <li><a href="#how">How it works</a></li>
+          <li><a href="#diagrams">Diagrams</a></li>
+        </ul>
+      </nav>
+      <a class="btn ghost" href="#">Log in</a>
+    </header>
+
+    <main id="top">
+      <div class="hero">
+        <div>
+          <h1>Find a book. Borrow it in minutes.</h1>
+          <p>Check if a title is available, request it, and pick it up from the librarian.</p>
+          <form class="search" role="search" onsubmit="return false">
+            <label class="sr-only" for="q">Search the catalog</label>
+            <input id="q" type="search" placeholder="Title, author, or ISBN">
+            <a class="btn primary" href="#catalog">Search</a>
+          </form>
+          <div class="chips" role="group" aria-label="Categories">
+            <button class="chip" aria-pressed="true" data-cat="all">All</button>
+            <button class="chip" aria-pressed="false" data-cat="Systems Analysis">Systems Analysis</button>
+            <button class="chip" aria-pressed="false" data-cat="Databases">Databases</button>
+            <button class="chip" aria-pressed="false" data-cat="Programming">Programming</button>
+          </div>
+        </div>
+        <div class="shelf" aria-hidden="true">
+          <div class="spine" style="height:62%;background:var(--color-yellow)"><span>Systems Analysis</span></div>
+          <div class="spine light" style="height:80%;background:var(--color-blue)"><span>Databases</span></div>
+          <div class="spine" style="height:70%;background:var(--color-peach)"><span>Algorithms</span></div>
+          <div class="spine light" style="height:92%;background:var(--color-purple)"><span>Software Engineering</span></div>
+          <div class="spine" style="height:66%;background:var(--color-bright-blue)"><span>Networks</span></div>
+          <div class="spine light lean" style="height:76%;background:var(--color-green)"><span>UML</span></div>
+        </div>
+      </div>
+
+      <section id="catalog">
+        <div class="sec-head">
+          <div>
+            <h2>Browse the catalog</h2>
+            <p class="sub" id="count" aria-live="polite"></p>
+          </div>
+          <a class="btn ghost" href="#">View full catalog</a>
+        </div>
+        <div class="books" id="books" aria-live="polite"></div>
+      </section>
+
+      <section id="members">
+        <h2>What members can do</h2>
+        <p class="sub">Everything a library member can do in the system.</p>
+        <div class="grid-4">
+          <article class="card c-yellow"><h3>Search books</h3><p>Look up books by title, author, ISBN, or category.</p><a href="#catalog">Search now</a></article>
+          <article class="card c-lilac"><h3>View book details</h3><p>See the author, category, and shelf location of each copy.</p><a href="#catalog">Browse books</a></article>
+          <article class="card c-blue"><h3>Check availability</h3><p>See how many copies are on the shelf before you request one.</p><a href="#catalog">Check a title</a></article>
+          <article class="card c-peach"><h3>Borrow a book</h3><p>Send a borrow request. Your membership is validated automatically.</p><a href="#how">How borrowing works</a></article>
+          <article class="card c-green"><h3>Return a book</h3><p>Hand the book to the librarian and get a return confirmation.</p><a href="#how">How returns work</a></article>
+          <article class="card c-yellow"><h3>Borrowing history</h3><p>Review past and current loans, with issue and due dates.</p><a href="#">Open history</a></article>
+          <article class="card c-blue"><h3>Fines</h3><p>Late returns create a fine. Check the amount and whether it is paid.</p><a href="#how">Fine rules</a></article>
+          <article class="card c-lilac"><h3>Log in</h3><p>Sign in to borrow, return, and see your history.</p><a href="#">Log in</a></article>
+        </div>
+      </section>
+
+      <section id="librarians">
+        <div class="staff">
+          <div>
+            <h2>Librarian tools</h2>
+            <p class="sub">Librarians keep the catalog, members, and loans up to date.</p>
+            <a class="btn primary" href="#" style="margin-top:24px">Librarian login</a>
+          </div>
+          <ul>
+            <li><strong>Manage book catalog</strong><span>Add, update, or remove books.</span></li>
+            <li><strong>Manage member accounts</strong><span>Create and maintain member records.</span></li>
+            <li><strong>Process book loans</strong><span>Review requests, approve or reject them.</span></li>
+            <li><strong>Identify overdue books</strong><span>Find loans past their due date.</span></li>
+            <li><strong>Apply late fines</strong><span>Record the fine for each overdue return.</span></li>
+            <li class="sub-item"><strong>Add, update, remove book</strong><span>The three actions inside catalog management.</span></li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="how">
+        <h2>How borrowing and returning work</h2>
+        <p class="sub">Follows the borrowing and returning activity diagrams.</p>
+        <div class="flows">
+          <div class="flow">
+            <h3>Borrowing a book</h3>
+            <ol class="steps">
+              <li><b>Select the book</b><p>The member picks a book and sends a borrow request.</p></li>
+              <li><b>Librarian reviews the request</b><p>The librarian receives the request and sends it to the system.</p></li>
+              <li><b>System validates membership</b><p>Not a member: the request is rejected.</p><span class="note">Rejected if not a member</span></li>
+              <li><b>System checks availability</b><p>No copy available: the request is rejected.</p><span class="note">Rejected if unavailable</span></li>
+              <li><b>Request approved</b><p>The book status is updated, and the borrowing date and due date are set.</p></li>
+              <li><b>Confirmation</b><p>The librarian and the member both receive the confirmation.</p></li>
+            </ol>
+          </div>
+          <div class="flow">
+            <h3>Returning a book</h3>
+            <ol class="steps">
+              <li><b>Return the book</b><p>The member gives the book back to the librarian.</p></li>
+              <li><b>Librarian verifies it</b><p>The librarian checks the returned book information.</p></li>
+              <li><b>System checks the due date</b><p>Overdue: a fine is calculated and recorded. On time: no fine.</p><span class="note">Late returns get a fine</span></li>
+              <li><b>Loan closed</b><p>The loan is marked as returned and the book as available.</p></li>
+              <li><b>Confirmation</b><p>The librarian confirms the return and the member receives it.</p></li>
+            </ol>
+          </div>
+        </div>
+      </section>
+        // diagrmas 
+      <section id="diagrams">
+        <h2>System diagrams</h2>
+        <p class="sub">The analysis models this system is built from.</p>
+        <div class="tabs" id="tabs" role="tablist" aria-label="Diagrams"></div>
+        <figure class="diagram">
+          <img id="diagram-img" src="" alt="">
+          <figcaption class="diagram-cap">
+            <span id="diagram-cap"></span>
+            <a id="diagram-link" href="#" target="_blank" rel="noopener">Open full size</a>
+          </figcaption>
+        </figure>
+      </section>
+
+      <section>
+        <div class="cta">
+          <div>
+            <h2>Not a member yet?</h2>
+            <p class="sub">Only members can borrow books. Ask the librarian to create your account.</p>
+          </div>
+          <a class="btn primary" href="#">Become a member</a>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>Library Management System · Systems Analysis project</span>
+      <span>© 2026 Systems Analysis team</span>
+    </footer>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

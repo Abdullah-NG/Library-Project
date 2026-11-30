@@ -1,0 +1,68 @@
+// Sample data shaped like the class diagram.
+// Book: title, author, isbn, category (+ description, price, image for the Books page)
+// BookCopy: status ("Available" | "Borrowed"), shelf
+// image: path to a cover image (e.g. "images/clean-code.jpg"). Leave "" to show a colored cover.
+// Front-end only: all the data lives in this file. To add or edit a book, change the BOOKS array.
+const BOOKS = [
+  { title: "Systems Analysis and Design", author: "Kendall & Kendall", isbn: "9780134552330", category: "Systems Analysis",
+    price: 520, image: "", cover: "var(--color-yellow)",
+    description: "A practical introduction to analyzing business needs and designing information systems, from requirements gathering to UML modeling.",
+    copies: [{ status: "Available", shelf: "A-12" }, { status: "Borrowed", shelf: "A-12" }] },
+  { title: "UML Distilled", author: "Martin Fowler", isbn: "9780321193681", category: "Systems Analysis",
+    price: 310, image: "", cover: "var(--color-lilac)",
+    description: "A short, clear guide to the standard object modeling language: use case, class, sequence, and activity diagrams.",
+    copies: [{ status: "Available", shelf: "A-14" }] },
+  { title: "Modern Systems Analysis and Design", author: "Valacich & George", isbn: "9780134204924", category: "Systems Analysis",
+    price: 540, image: "", cover: "var(--color-light-yellow)",
+    description: "Covers the full system development life cycle with a focus on modeling data, processes, and user interfaces.",
+    copies: [{ status: "Available", shelf: "A-15" }] },
+  { title: "Database System Concepts", author: "Silberschatz, Korth", isbn: "9780078022159", category: "Databases",
+    price: 560, image: "", cover: "var(--color-blue-soft)",
+    description: "A thorough text on relational databases, SQL, transactions, and storage, with many worked examples.",
+    copies: [{ status: "Borrowed", shelf: "B-03" }] },
+  { title: "Fundamentals of Database Systems", author: "Elmasri & Navathe", isbn: "9780133970777", category: "Databases",
+    price: 540, image: "", cover: "var(--color-light-blue)",
+    description: "Explains data modeling, ER diagrams, normalization, and query processing for students and practitioners.",
+    copies: [{ status: "Available", shelf: "B-05" }, { status: "Available", shelf: "B-05" }] },
+  { title: "Clean Code", author: "Robert C. Martin", isbn: "9780132350884", category: "Programming",
+    price: 380, image: "", cover: "var(--color-peach-light)",
+    description: "Practical rules for writing readable, maintainable code, with real refactoring examples.",
+    copies: [{ status: "Available", shelf: "C-07" }] },
+  { title: "The Pragmatic Programmer", author: "Hunt & Thomas", isbn: "9780135957059", category: "Programming",
+    price: 400, image: "", cover: "var(--color-light-green)",
+    description: "Habits and techniques that help developers write flexible code and grow their craft.",
+    copies: [{ status: "Available", shelf: "C-08" }] },
+  { title: "Introduction to Algorithms", author: "Cormen et al.", isbn: "9780262046305", category: "Programming",
+    price: 650, image: "", cover: "var(--color-peach)",
+    description: "The standard reference on algorithms and data structures, with rigorous analysis and pseudocode.",
+    copies: [{ status: "Borrowed", shelf: "C-09" }, { status: "Borrowed", shelf: "C-09" }] },
+  { title: "Software Engineering", author: "Ian Sommerville", isbn: "9780133943030", category: "Software Engineering",
+    price: 480, image: "", cover: "var(--color-purple)",
+    description: "Covers the software process, requirements, design, testing, and project management.",
+    copies: [{ status: "Available", shelf: "D-02" }] },
+  { title: "Design Patterns", author: "Gamma, Helm, Johnson, Vlissides", isbn: "9780201633610", category: "Software Engineering",
+    price: 420, image: "", cover: "var(--color-lilac)",
+    description: "The classic catalog of 23 object-oriented design patterns and when to use each one.",
+    copies: [{ status: "Borrowed", shelf: "D-04" }] },
+  { title: "Computer Networking: A Top-Down Approach", author: "Kurose & Ross", isbn: "9780136681557", category: "Networks",
+    price: 590, image: "", cover: "var(--color-bright-blue)",
+    description: "Introduces networking from the application layer down, with protocols and hands-on examples.",
+    copies: [{ status: "Available", shelf: "E-01" }] },
+  { title: "Operating System Concepts", author: "Silberschatz, Galvin, Gagne", isbn: "9781119800361", category: "Operating Systems",
+    price: 570, image: "", cover: "var(--color-light-peach)",
+    description: "Explains processes, memory, file systems, and security in modern operating systems.",
+    copies: [{ status: "Available", shelf: "E-06" }, { status: "Borrowed", shelf: "E-06" }] }
+];
+
+const DIAGRAMS = [
+  { id: "use-case", label: "Use case", src: "assets/diagrams/use-case.jpg",
+    caption: "Use case diagram: what a library member and a librarian can do." },
+  { id: "class", label: "Class", src: "assets/diagrams/class-diagram.jpg",
+    caption: "Class diagram: Person, Member, Librarian, Loan, Fine, Book, BookCopy." },
+  { id: "borrow", label: "Borrowing activity", src: "assets/diagrams/borrowing-activity.jpg",
+    caption: "Borrowing activity diagram across member, librarian, and system." },
+  { id: "return", label: "Returning activity", src: "assets/diagrams/returning-activity.jpg",
+    caption: "Returning activity diagram, including the overdue fine branch." },
+  { id: "sequence", label: "Sequence", src: "assets/diagrams/sequence.jpg",
+    caption: "Sequence diagram for borrow and return." }
+];

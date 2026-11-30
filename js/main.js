@@ -17,13 +17,14 @@ function renderBooks() {
   });
 
   countEl.textContent = `${results.length} ${results.length === 1 ? "title" : "titles"}`;
+  const shown = (!term && activeCategory === "all") ? results.slice(0, 6) : results; // featured on the home page; full list is on books.html
 
   if (!results.length) {
     booksBox.innerHTML = '<div class="empty">No books match your search. Try a different title, author, or ISBN.</div>';
     return;
   }
 
-  booksBox.innerHTML = results.map((b) => {
+  booksBox.innerHTML = shown.map((b) => {
     const available = b.copies.filter((c) => c.status === "Available").length;
     const ok = available > 0;
     return `
@@ -59,6 +60,11 @@ const diagramLink = document.getElementById("diagram-link");
 function showDiagram(id) {
   const d = DIAGRAMS.find((x) => x.id === id);
   tabsBox.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-selected", String(t.dataset.id === id)));
+  diagramImg.onerror = () => {
+    // file not found (assets folder missing): use the inline copy instead
+    diagramImg.onerror = null;
+    if (typeof DIAGRAM_INLINE !== "undefined" && DIAGRAM_INLINE[id]) diagramImg.src = DIAGRAM_INLINE[id];
+  };
   diagramImg.src = d.src;
   diagramImg.alt = d.caption;
   diagramCap.textContent = d.caption;
@@ -101,11 +107,13 @@ if (canHover && !reduceMotion) {
 const modal = document.getElementById("book-modal");
 const modalBody = document.getElementById("modal-body");
 let lastTrigger = null;
+let currentIsbn = "";
 
 function openBook(isbn, trigger) {
   const b = BOOKS.find((x) => x.isbn === isbn);
   if (!b) return;
   lastTrigger = trigger;
+  currentIsbn = isbn;
   const available = b.copies.filter((c) => c.status === "Available").length;
   modalBody.innerHTML = `
     <div class="modal-top">
@@ -152,8 +160,7 @@ modal.addEventListener("click", (e) => {
   // click on the backdrop (the <dialog> itself) or a close button
   if (e.target === modal || e.target.closest("[data-close]")) modal.close();
   if (e.target.id === "borrow-btn") {
-    // TODO: send the borrow request to the backend (membership is validated there)
-    document.getElementById("modal-msg").textContent = "Log in as a member to send a borrow request.";
+    window.location.href = `account.html?action=borrow&isbn=${encodeURIComponent(currentIsbn)}`;
   }
 });
 modal.addEventListener("close", () => { if (lastTrigger) lastTrigger.focus(); });

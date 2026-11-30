@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
   <div class="wrap">
@@ -19,13 +19,14 @@
       <nav aria-label="Main">
         <ul>
           <li><a href="#catalog">Catalog</a></li>
+          <li><a href="books.html">Books</a></li>
           <li><a href="#members">For members</a></li>
           <li><a href="#librarians">For librarians</a></li>
           <li><a href="#how">How it works</a></li>
           <li><a href="#diagrams">Diagrams</a></li>
         </ul>
       </nav>
-      <a class="btn ghost" href="#">Log in</a>
+      <a class="btn ghost" href="account.html">Log in</a>
     </header>
 
     <main id="top">
@@ -61,7 +62,7 @@
             <h2>Browse the catalog</h2>
             <p class="sub" id="count" aria-live="polite"></p>
           </div>
-          <a class="btn ghost" href="#">View full catalog</a>
+          <a class="btn ghost" href="books.html">View full catalog</a>
         </div>
         <div class="books" id="books" aria-live="polite"></div>
       </section>
@@ -126,7 +127,7 @@
           </div>
         </div>
       </section>
-        // diagrmas 
+
       <section id="diagrams">
         <h2>System diagrams</h2>
         <p class="sub">The analysis models this system is built from.</p>
@@ -146,7 +147,7 @@
             <h2>Not a member yet?</h2>
             <p class="sub">Only members can borrow books. Ask the librarian to create your account.</p>
           </div>
-          <a class="btn primary" href="#">Become a member</a>
+          <a class="btn primary" href="account.html?action=join">Become a member</a>
         </div>
       </section>
     </main>
@@ -157,7 +158,13 @@
     </footer>
   </div>
 
-  <script src="data.js"></script>
-  <script src="main.js"></script>
+  <dialog class="modal" id="book-modal" aria-labelledby="modal-title">
+    <button class="modal-x" data-close aria-label="Close">&times;</button>
+    <div id="modal-body"></div>
+  </dialog>
+
+  <script src="js/data.js"></script>
+  <script src="js/diagram-images.js"></script>
+  <script src="js/main.js"></script>
 </body>
 </html>

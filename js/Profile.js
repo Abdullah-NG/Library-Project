@@ -660,6 +660,94 @@ document.querySelectorAll(".demo-account").forEach((button) => {
   button.addEventListener("click", () => fillDemoAccount(button.dataset.email));
 });
 
+function processBookAction() {
+  const params = new URLSearchParams(window.location.search);
+
+  const action = params.get("action");
+  const isbn = params.get("isbn");
+
+  if (action !== "borrow" || !isbn) return;
+
+  const user = getCurrentUser();
+
+  if (!user) return;
+
+  if (user.role !== "member") {
+    alert("Only members can borrow books.");
+    window.history.replaceState({}, "", "Profile.html");
+    return;
+  }
+
+  if (user.status !== "active") {
+    alert("Your membership is not active yet.");
+    window.history.replaceState({}, "", "Profile.html");
+    return;
+  }
+
+  const book = BOOKS.find((item) => item.isbn === isbn);
+
+  if (!book) {
+    alert("Book not found.");
+    window.history.replaceState({}, "", "Profile.html");
+    return;
+  }
+
+  const users = getUsers();
+
+  const userIndex = users.findIndex((item) => item.id === user.id);
+
+  if (userIndex === -1) return;
+
+  const borrowedCount = users.reduce((total, item) => {
+    return (
+      total +
+      (item.borrowedBooks || []).filter((borrowed) => borrowed.isbn === isbn)
+        .length
+    );
+  }, 0);
+
+  const availableCount = book.copies.filter(
+    (copy) => copy.status === "Available",
+  ).length;
+
+  if (borrowedCount >= availableCount) {
+    alert("No copies are available right now.");
+    window.history.replaceState({}, "", "Profile.html");
+    return;
+  }
+
+  const alreadyBorrowed = users[userIndex].borrowedBooks.some(
+    (borrowed) => borrowed.isbn === isbn,
+  );
+
+  if (alreadyBorrowed) {
+    alert("You already borrowed this book.");
+    window.history.replaceState({}, "", "Profile.html");
+    return;
+  }
+
+  const today = getDateOffset(0);
+
+  const borrowedBook = {
+    id: "loan-" + Date.now(),
+    isbn: book.isbn,
+    title: book.title,
+    author: book.author,
+    borrowedAt: today,
+    dueDate: addDays(today, LOAN_DAYS),
+  };
+
+  users[userIndex].borrowedBooks.push(borrowedBook);
+
+  saveUsers(users);
+
+  window.history.replaceState({}, "", "Profile.html");
+
+  openProfile();
+
+  alert("Book borrowed successfully!");
+}
+
 initializeData();
 
 if (getCurrentUser()) {
@@ -667,3 +755,5 @@ if (getCurrentUser()) {
 } else {
   showAuth();
 }
+
+processBookAction();

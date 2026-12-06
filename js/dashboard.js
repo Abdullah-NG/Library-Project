@@ -44,7 +44,7 @@
   const ROUTES = Object.freeze({
     home: "index.html",
     books: "books.html",
-    profile: "profile.html",
+    profile: "Profile.html",
     dashboard: "dashboard.html",
     login: null, // e.g. 'login.html' - when set, "Sign Out" redirects there
   });
@@ -989,14 +989,8 @@
     );
 
     delegate(root, "click", '[data-action="sign-out"]', () => {
-      if (ROUTES.login) {
-        location.assign(ROUTES.login);
-      } else {
-        showToast(
-          "Signed out (demo). Set ROUTES.login in js/core/config.js to redirect.",
-          { type: "info" },
-        );
-      }
+      sessionStorage.removeItem("libraryCurrentUser");
+      location.assign("Profile.html");
     });
   }
 

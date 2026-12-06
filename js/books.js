@@ -10,7 +10,9 @@ const modal = document.getElementById("book-modal");
 const modalBody = document.getElementById("modal-body");
 let category = "all";
 let lastTrigger = null;
-
+const money = (value) => {
+  return "$" + Number(value).toFixed(2);
+};
 const esc = (s) =>
   String(s).replace(
     /[&<>"']/g,
@@ -21,7 +23,6 @@ const esc = (s) =>
   );
 const availableCopies = (b) =>
   b.copies.filter((c) => c.status === "Available").length;
-const money = (n) => `${n.toLocaleString("en-US")} EGP`;
 // Every action sends the user straight to the account page.
 const accountUrl = (action, isbn) =>
   `${ACCOUNT_PAGE}?action=${action}&isbn=${encodeURIComponent(isbn)}`;

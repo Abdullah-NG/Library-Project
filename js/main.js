@@ -5,29 +5,40 @@ const countEl = document.getElementById("count");
 let activeCategory = "all";
 
 function escapeHtml(s) {
-  return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  return s.replace(
+    /[&<>"']/g,
+    (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
+        c
+      ],
+  );
 }
 
 function renderBooks() {
   const term = searchInput.value.trim().toLowerCase();
   const results = BOOKS.filter((b) => {
-    const inCategory = activeCategory === "all" || b.category === activeCategory;
-    const haystack = `${b.title} ${b.author} ${b.isbn} ${b.category}`.toLowerCase();
+    const inCategory =
+      activeCategory === "all" || b.category === activeCategory;
+    const haystack =
+      `${b.title} ${b.author} ${b.isbn} ${b.category}`.toLowerCase();
     return inCategory && haystack.includes(term);
   });
 
   countEl.textContent = `${results.length} ${results.length === 1 ? "title" : "titles"}`;
-  const shown = (!term && activeCategory === "all") ? results.slice(0, 6) : results; // featured on the home page; full list is on books.html
+  const shown =
+    !term && activeCategory === "all" ? results.slice(0, 6) : results; // featured on the home page; full list is on books.html
 
   if (!results.length) {
-    booksBox.innerHTML = '<div class="empty">No books match your search. Try a different title, author, or ISBN.</div>';
+    booksBox.innerHTML =
+      '<div class="empty">No books match your search. Try a different title, author, or ISBN.</div>';
     return;
   }
 
-  booksBox.innerHTML = shown.map((b) => {
-    const available = b.copies.filter((c) => c.status === "Available").length;
-    const ok = available > 0;
-    return `
+  booksBox.innerHTML = shown
+    .map((b) => {
+      const available = b.copies.filter((c) => c.status === "Available").length;
+      const ok = available > 0;
+      return `
       <article class="book" data-isbn="${escapeHtml(b.isbn)}" tabindex="0" role="button" aria-haspopup="dialog" aria-label="View details: ${escapeHtml(b.title)}">
         <div class="cover" style="background:${b.cover}">${escapeHtml(b.category)}</div>
         <div>
@@ -37,13 +48,16 @@ function renderBooks() {
           <span class="status ${ok ? "ok" : "out"}">${ok ? `${available} of ${b.copies.length} available` : "All copies borrowed"}</span>
         </div>
       </article>`;
-  }).join("");
+    })
+    .join("");
 }
 
 searchInput.addEventListener("input", renderBooks);
 document.querySelectorAll(".chip").forEach((chip) => {
   chip.addEventListener("click", () => {
-    document.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", "false"));
+    document
+      .querySelectorAll(".chip")
+      .forEach((c) => c.setAttribute("aria-pressed", "false"));
     chip.setAttribute("aria-pressed", "true");
     activeCategory = chip.dataset.cat;
     renderBooks();
@@ -59,11 +73,16 @@ const diagramLink = document.getElementById("diagram-link");
 
 function showDiagram(id) {
   const d = DIAGRAMS.find((x) => x.id === id);
-  tabsBox.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-selected", String(t.dataset.id === id)));
+  tabsBox
+    .querySelectorAll(".tab")
+    .forEach((t) =>
+      t.setAttribute("aria-selected", String(t.dataset.id === id)),
+    );
   diagramImg.onerror = () => {
     // file not found (assets folder missing): use the inline copy instead
     diagramImg.onerror = null;
-    if (typeof DIAGRAM_INLINE !== "undefined" && DIAGRAM_INLINE[id]) diagramImg.src = DIAGRAM_INLINE[id];
+    if (typeof DIAGRAM_INLINE !== "undefined" && DIAGRAM_INLINE[id])
+      diagramImg.src = DIAGRAM_INLINE[id];
   };
   diagramImg.src = d.src;
   diagramImg.alt = d.caption;
@@ -71,8 +90,10 @@ function showDiagram(id) {
   diagramLink.href = d.src;
 }
 
-tabsBox.innerHTML = DIAGRAMS.map((d) =>
-  `<button class="tab" role="tab" data-id="${d.id}" aria-selected="false">${d.label}</button>`).join("");
+tabsBox.innerHTML = DIAGRAMS.map(
+  (d) =>
+    `<button class="tab" role="tab" data-id="${d.id}" aria-selected="false">${d.label}</button>`,
+).join("");
 tabsBox.addEventListener("click", (e) => {
   const t = e.target.closest(".tab");
   if (t) showDiagram(t.dataset.id);
@@ -80,8 +101,12 @@ tabsBox.addEventListener("click", (e) => {
 showDiagram(DIAGRAMS[0].id);
 
 // ===== Hover: book card follows the cursor (3D tilt) =====
-const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const canHover = window.matchMedia(
+  "(hover: hover) and (pointer: fine)",
+).matches;
+const reduceMotion = window.matchMedia(
+  "(prefers-reduced-motion: reduce)",
+).matches;
 const MAX_TILT = 10; // degrees
 
 if (canHover && !reduceMotion) {
@@ -89,8 +114,8 @@ if (canHover && !reduceMotion) {
     const card = e.target.closest(".book");
     if (!card) return;
     const r = card.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width;   // 0..1
-    const y = (e.clientY - r.top) / r.height;   // 0..1
+    const x = (e.clientX - r.left) / r.width; // 0..1
+    const y = (e.clientY - r.top) / r.height; // 0..1
     card.style.setProperty("--ry", `${(x - 0.5) * 2 * MAX_TILT}deg`);
     card.style.setProperty("--rx", `${(0.5 - y) * 2 * MAX_TILT}deg`);
     card.style.setProperty("--mx", `${x * 100}%`);
@@ -99,7 +124,9 @@ if (canHover && !reduceMotion) {
   booksBox.addEventListener("pointerout", (e) => {
     const card = e.target.closest(".book");
     if (!card || card.contains(e.relatedTarget)) return;
-    ["--rx", "--ry", "--mx", "--my"].forEach((p) => card.style.removeProperty(p));
+    ["--rx", "--ry", "--mx", "--my"].forEach((p) =>
+      card.style.removeProperty(p),
+    );
   });
 }
 
@@ -130,11 +157,15 @@ function openBook(isbn, trigger) {
     </div>
     <h4>Copies</h4>
     <ul class="copies">
-      ${b.copies.map((c, i) => `
+      ${b.copies
+        .map(
+          (c, i) => `
         <li>
           <span>Copy ${i + 1} · Shelf ${escapeHtml(c.shelf)}</span>
           <span class="status ${c.status === "Available" ? "ok" : "out"}">${c.status}</span>
-        </li>`).join("")}
+        </li>`,
+        )
+        .join("")}
     </ul>
     <div class="modal-actions">
       <button class="btn primary" id="borrow-btn" ${available ? "" : "disabled"}>Request to borrow</button>
@@ -160,7 +191,9 @@ modal.addEventListener("click", (e) => {
   // click on the backdrop (the <dialog> itself) or a close button
   if (e.target === modal || e.target.closest("[data-close]")) modal.close();
   if (e.target.id === "borrow-btn") {
-    window.location.href = `account.html?action=borrow&isbn=${encodeURIComponent(currentIsbn)}`;
+    window.location.href = `Profile.html?action=borrow&isbn=${encodeURIComponent(currentIsbn)}`;
   }
 });
-modal.addEventListener("close", () => { if (lastTrigger) lastTrigger.focus(); });
+modal.addEventListener("close", () => {
+  if (lastTrigger) lastTrigger.focus();
+});

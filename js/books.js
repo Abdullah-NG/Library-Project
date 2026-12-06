@@ -1,5 +1,5 @@
 // ===== Books page =====
-const ACCOUNT_PAGE = "account.html"; // built by another teammate
+const ACCOUNT_PAGE = "./Profile.html"; // built by another teammate
 
 const grid = document.getElementById("grid");
 const qInput = document.getElementById("q");
@@ -11,11 +11,20 @@ const modalBody = document.getElementById("modal-body");
 let category = "all";
 let lastTrigger = null;
 
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const availableCopies = (b) => b.copies.filter((c) => c.status === "Available").length;
+const esc = (s) =>
+  String(s).replace(
+    /[&<>"']/g,
+    (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
+        c
+      ],
+  );
+const availableCopies = (b) =>
+  b.copies.filter((c) => c.status === "Available").length;
 const money = (n) => `${n.toLocaleString("en-US")} EGP`;
 // Every action sends the user straight to the account page.
-const accountUrl = (action, isbn) => `${ACCOUNT_PAGE}?action=${action}&isbn=${encodeURIComponent(isbn)}`;
+const accountUrl = (action, isbn) =>
+  `${ACCOUNT_PAGE}?action=${action}&isbn=${encodeURIComponent(isbn)}`;
 
 function coverHtml(b, cls) {
   return b.image
@@ -25,12 +34,18 @@ function coverHtml(b, cls) {
 
 // ----- chips (built from the data) -----
 const categories = ["all", ...new Set(BOOKS.map((b) => b.category))];
-chipsBox.innerHTML = categories.map((c, i) =>
-  `<button class="chip" aria-pressed="${i === 0}" data-cat="${esc(c)}">${c === "all" ? "All" : esc(c)}</button>`).join("");
+chipsBox.innerHTML = categories
+  .map(
+    (c, i) =>
+      `<button class="chip" aria-pressed="${i === 0}" data-cat="${esc(c)}">${c === "all" ? "All" : esc(c)}</button>`,
+  )
+  .join("");
 chipsBox.addEventListener("click", (e) => {
   const chip = e.target.closest(".chip");
   if (!chip) return;
-  chipsBox.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", "false"));
+  chipsBox
+    .querySelectorAll(".chip")
+    .forEach((c) => c.setAttribute("aria-pressed", "false"));
   chip.setAttribute("aria-pressed", "true");
   category = chip.dataset.cat;
   render();
@@ -39,19 +54,25 @@ chipsBox.addEventListener("click", (e) => {
 // ----- grid -----
 function render() {
   const term = qInput.value.trim().toLowerCase();
-  const list = BOOKS.filter((b) =>
-    (category === "all" || b.category === category) &&
-    (!onlyAvail.checked || availableCopies(b) > 0) &&
-    `${b.title} ${b.author} ${b.isbn} ${b.category}`.toLowerCase().includes(term));
+  const list = BOOKS.filter(
+    (b) =>
+      (category === "all" || b.category === category) &&
+      (!onlyAvail.checked || availableCopies(b) > 0) &&
+      `${b.title} ${b.author} ${b.isbn} ${b.category}`
+        .toLowerCase()
+        .includes(term),
+  );
 
   countEl.textContent = `${list.length} ${list.length === 1 ? "book" : "books"}`;
   if (!list.length) {
-    grid.innerHTML = '<div class="empty">No books match your filters. Try a different search or category.</div>';
+    grid.innerHTML =
+      '<div class="empty">No books match your filters. Try a different search or category.</div>';
     return;
   }
-  grid.innerHTML = list.map((b) => {
-    const n = availableCopies(b);
-    return `
+  grid.innerHTML = list
+    .map((b) => {
+      const n = availableCopies(b);
+      return `
       <article class="bcard" data-isbn="${esc(b.isbn)}" tabindex="0" role="button" aria-haspopup="dialog" aria-label="View details: ${esc(b.title)}">
         <div class="bcover ${b.image ? "has-img" : ""}" style="background:${b.cover}">${coverHtml(b)}</div>
         <div class="bbody">
@@ -63,14 +84,19 @@ function render() {
           </div>
         </div>
       </article>`;
-  }).join("");
+    })
+    .join("");
 }
 qInput.addEventListener("input", render);
 onlyAvail.addEventListener("change", render);
 
 // ----- hover: card follows the cursor -----
-const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const canHover = window.matchMedia(
+  "(hover: hover) and (pointer: fine)",
+).matches;
+const reduceMotion = window.matchMedia(
+  "(prefers-reduced-motion: reduce)",
+).matches;
 const MAX_TILT = 10;
 if (canHover && !reduceMotion) {
   grid.addEventListener("pointermove", (e) => {
@@ -87,7 +113,9 @@ if (canHover && !reduceMotion) {
   grid.addEventListener("pointerout", (e) => {
     const card = e.target.closest(".bcard");
     if (!card || card.contains(e.relatedTarget)) return;
-    ["--rx", "--ry", "--mx", "--my"].forEach((p) => card.style.removeProperty(p));
+    ["--rx", "--ry", "--mx", "--my"].forEach((p) =>
+      card.style.removeProperty(p),
+    );
   });
 }
 
@@ -118,9 +146,13 @@ function openBook(isbn, trigger) {
     <p class="modal-desc">${esc(b.description)}</p>
     <h4>Copies</h4>
     <ul class="copies">
-      ${b.copies.map((c, i) => `
+      ${b.copies
+        .map(
+          (c, i) => `
         <li><span>Copy ${i + 1} · Shelf ${esc(c.shelf)}</span>
-        <span class="status ${c.status === "Available" ? "ok" : "out"}">${c.status}</span></li>`).join("")}
+        <span class="status ${c.status === "Available" ? "ok" : "out"}">${c.status}</span></li>`,
+        )
+        .join("")}
     </ul>
     <div class="modal-actions">
       <a class="btn primary ${n ? "" : "is-disabled"}" href="${accountUrl("borrow", b.isbn)}" ${n ? "" : 'aria-disabled="true" tabindex="-1"'}>Borrow</a>
@@ -145,7 +177,9 @@ grid.addEventListener("keydown", (e) => {
 modal.addEventListener("click", (e) => {
   if (e.target === modal || e.target.closest("[data-close]")) modal.close();
 });
-modal.addEventListener("close", () => { if (lastTrigger) lastTrigger.focus(); });
+modal.addEventListener("close", () => {
+  if (lastTrigger) lastTrigger.focus();
+});
 
 render();
 // Deep link: books.html?isbn=... opens that book's pop-up

@@ -46,7 +46,8 @@
     books: "books.html",
     profile: "Profile.html",
     dashboard: "dashboard.html",
-    login: null, // e.g. 'login.html' - when set, "Sign Out" redirects there
+    contact: "contact.html",
+    login: null,
   });
 
   const NAV_LINKS = Object.freeze([
@@ -54,6 +55,7 @@
     { id: "books", label: "Books", href: ROUTES.books },
     { id: "profile", label: "Profile", href: ROUTES.profile },
     { id: "dashboard", label: "Dashboard", href: ROUTES.dashboard },
+    { id: "contact", label: "Contact Us", href: ROUTES.contact },
   ]);
 
   const CATEGORIES = Object.freeze([

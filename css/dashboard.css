@@ -105,20 +105,20 @@ Notes:
 :root {
   --font-mono:
     ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
-  --color-bg: var(--color-light-grey);
-  --color-surface: var(--color-white);
-  --color-surface-muted: #fafafa;
-  --color-text: #111111;
-  --color-text-muted: var(--color-mid-grey);
-  --color-border: #e8e8e8;
-  --color-border-strong: #d6d6d6;
-  --color-accent: var(--color-blue);
-  --color-accent-contrast: var(--color-white);
-  --color-eyebrow: var(--color-purple);
-  --color-success: #0b7a40;
-  --color-danger: #c9261c;
-  --color-danger-border: #f0bcb8;
-  --color-warning: #a15c07;
+  --color-bg: #ffffff;
+  --color-surface: #f8f8f8;
+  --color-surface-muted: #f8f8f8;
+  --color-text: #3c3c3c;
+  --color-text-muted: #757575;
+  --color-border: #dedede;
+  --color-border-strong: #dedede;
+  --color-accent: #5551ff;
+  --color-accent-contrast: #ffffff;
+  --color-eyebrow: #a259ff;
+  --color-success: #0fa958;
+  --color-danger: #fa4339;
+  --color-danger-border: #ffdad5;
+  --color-warning: #ffc700;
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.12);
   --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.22);
   --container-width: 1104px;
@@ -376,7 +376,7 @@ img {
   color: var(--color-accent-contrast);
 }
 .btn--dark {
-  background: var(--color-black);
+  background: var(--color-blue);
   color: var(--color-white);
 }
 .btn--success {
@@ -681,7 +681,7 @@ img {
   flex-wrap: wrap;
   gap: 4px;
   padding: 4px;
-  background: #ececec;
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
 }
@@ -818,4 +818,51 @@ img {
   justify-content: flex-end;
   gap: var(--space-2);
   margin-top: var(--space-6);
+}
+
+/* ===== Dark Theme - Same as Home ===== */
+
+:root {
+  --color-bg: #16161d;
+  --color-surface: #20202b;
+  --color-surface-muted: #20202b;
+
+  --color-text: #ececf3;
+  --color-text-muted: #a3a3b5;
+
+  --color-border: #34344a;
+  --color-border-strong: #34344a;
+
+  --color-accent: #699bf7;
+  --color-accent-contrast: #0e0e18;
+}
+
+/* Main page background */
+body {
+  background: #16161d;
+  color: #ececf3;
+}
+
+/* Navbar */
+.navbar {
+  background: #20202b;
+  border-color: #34344a;
+}
+
+/* Normal cards */
+.card,
+.stat-card {
+  color: #ececf3;
+}
+
+/* Table */
+.table th {
+  color: #ececf3;
+}
+
+/* Inputs */
+.form-group__input {
+  background: #20202b;
+  color: #ececf3;
+  border-color: #34344a;
 }

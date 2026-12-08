@@ -14,17 +14,17 @@
   --p-font-mono:
     "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
 
+  --p-bg: var(--bg, #ffffff);
+  --p-accent: var(--primary, #5551ff);
+  --p-blue: var(--primary, #5551ff);
+  --p-border: var(--line, #dedede);
   --p-white: var(--color-white, #ffffff);
   --p-black: var(--color-black, #000000);
-  --p-bg: var(--color-light-grey, #f8f8f8);
   --p-text: var(--color-black, #000000);
   --p-text-soft: var(--color-dark-grey, #3c3c3c);
   --p-muted: var(--color-mid-grey, #757575);
-  --p-border: var(--color-black-10, rgba(0, 0, 0, 0.1));
   --p-border-strong: var(--color-black-24, rgba(0, 0, 0, 0.24));
   --p-grey: var(--color-grey, #dedede);
-  --p-accent: var(--color-purple, #a259ff);
-  --p-blue: var(--color-blue, #5551ff);
   --p-peach: var(--color-peach, #ff8577);
   --p-danger: #b42318;
   --p-danger-bg: var(--color-light-peach, #ffdad5);
@@ -598,6 +598,56 @@ button {
   flex-wrap: wrap;
 }
 
+/* =====================================
+   SHARED HOME THEME OVERRIDES
+===================================== */
+
+body {
+  background: var(--bg, #ffffff);
+  color: var(--text, #3c3c3c);
+  font-family: var(--font-ui, "Inter"), sans-serif;
+}
+
+.site-header {
+  background: var(--bg, #ffffff);
+  border-bottom: 1px solid var(--line, #dedede);
+}
+
+.main-nav a {
+  color: var(--muted, #757575);
+  transition: color 0.2s ease;
+}
+
+.main-nav a:hover,
+.main-nav a.active {
+  color: var(--primary, #5551ff);
+  border-bottom-color: var(--primary, #5551ff);
+}
+
+.auth-card,
+.stat-card,
+.table-card,
+.librarian-card {
+  background: var(--surface, #f8f8f8);
+  border-color: var(--line, #dedede);
+}
+
+.auth-tabs {
+  background: var(--surface, #f8f8f8);
+}
+
+.auth-tab.active {
+  color: var(--primary, #5551ff);
+}
+
+.btn-primary {
+  background: var(--primary, #5551ff);
+  border-radius: var(--radius-pill, 9999px);
+}
+
+#profileSection section {
+  margin-top: 0;
+}
 /* =========================
    RESPONSIVE
 ========================= */

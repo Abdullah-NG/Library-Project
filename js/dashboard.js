@@ -46,6 +46,7 @@
     books: "books.html",
     profile: "Profile.html",
     dashboard: "dashboard.html",
+    contact: "contact.html",
     login: null, // e.g. 'login.html' - when set, "Sign Out" redirects there
   });
 
@@ -54,6 +55,7 @@
     { id: "books", label: "Books", href: ROUTES.books },
     { id: "profile", label: "Profile", href: ROUTES.profile },
     { id: "dashboard", label: "Dashboard", href: ROUTES.dashboard },
+    { id: "contact", label: "Contact", href: ROUTES.contact },
   ]);
 
   const CATEGORIES = Object.freeze([

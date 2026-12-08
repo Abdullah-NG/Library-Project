@@ -161,7 +161,7 @@ button {
   font-size: 20px;
   font-weight: 700;
   letter-spacing: -0.3px;
-  color: var(--p-black);
+  color: var(--text, #3c3c3c);
   text-decoration: none;
   justify-self: start;
 }

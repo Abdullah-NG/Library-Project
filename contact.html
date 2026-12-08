@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Contact Us | Athenaeum</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="nav">
+        <a class="brand" href="index.html">
+          <i aria-hidden="true"><svg viewBox="0 0 24 24">
+            <path d="M4 4h4v16H4zM10 4h4v16h-4zM16.3 5l3.9-1 3 15.5-3.9 1z" />
+          </svg></i>
+          Athenaeum
+        </a>
+        <nav aria-label="Main">
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="books.html">Books</a></li>
+            <li><a href="Profile.html">Profile</a></li>
+            <li><a href="contact.html" aria-current="page">Contact</a></li>
+          </ul>
+        </nav>
+        <a class="btn ghost" href="Profile.html">Log in</a>
+      </header>
+
+      <main class="contact-page">
+        <div class="contact-heading">
+          <p class="contact-eyebrow">WE'D LOVE TO HEAR FROM YOU</p>
+          <h1>Contact Us</h1>
+          <p class="contact-lead">
+            Have a question about the library, your account, or a book?
+            Send us a message and we'll be happy to help.
+          </p>
+        </div>
+
+        <section class="contact-layout" aria-label="Contact information and message form">
+          <div class="contact-info">
+            <p class="contact-kicker">GET IN TOUCH</p>
+            <h2>Let's start a conversation.</h2>
+            <p class="contact-copy">
+              Feel free to reach out any time. You can email us directly or
+              connect with us through our social channels.
+            </p>
+            <a class="contact-email" href="mailto:abdullahali2007.888@gmail.com">
+              abdullahali2007.888@gmail.com
+            </a>
+
+            <div class="contact-socials" aria-label="Social media links">
+              <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" aria-label="Facebook">f</a>
+              <a href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">in</a>
+              <a href="https://github.com/" target="_blank" rel="noopener noreferrer" aria-label="GitHub">GH</a>
+              <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">◎</a>
+              <a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" aria-label="YouTube">▶</a>
+            </div>
+            <p class="contact-social-note">
+              Replace these social links with your own profile URLs when they're ready.
+            </p>
+          </div>
+
+          <div class="contact-form-card">
+            <p class="contact-kicker">SEND A MESSAGE</p>
+            <h2>How can we help?</h2>
+            <form action="mailto:abdullahali2007.888@gmail.com" method="post" enctype="text/plain">
+              <label for="contact-name">Full Name</label>
+              <input id="contact-name" name="Name" type="text" placeholder="Your name" required />
+
+              <label for="contact-email">Email Address</label>
+              <input id="contact-email" name="Email" type="email" placeholder="you@example.com" required />
+
+              <label for="contact-subject">Subject</label>
+              <input id="contact-subject" name="Subject" type="text" placeholder="What is this about?" required />
+
+              <label for="contact-message">Your Message</label>
+              <textarea id="contact-message" name="Message" rows="5" placeholder="Write your message here..." required></textarea>
+
+              <button class="btn primary contact-submit" type="submit">Send Message</button>
+            </form>
+            <p class="contact-form-note">
+              This form opens your default email app to send the message.
+            </p>
+          </div>
+        </section>
+      </main>
+
+      <footer>
+        <span>Athenaeum · Library Management System</span>
+        <span>© 2026</span>
+      </footer>
+    </div>
+  </body>
+</html>
